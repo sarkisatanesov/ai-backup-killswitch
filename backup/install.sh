@@ -21,6 +21,17 @@ mkdir -p "$INSTALL_DIR" "$CONFIG_DIR" "$AGENTS" "$(dirname "$LOG")"
 cp "$SRC_DIR"/common.sh "$SRC_DIR"/ai-backup.sh "$SRC_DIR"/ai-backup-verify.sh "$SRC_DIR"/ai-export-reminder.sh "$INSTALL_DIR/"
 chmod +x "$INSTALL_DIR"/*.sh
 
+if [ ! -x /opt/homebrew/bin/rsync ] && [ ! -x /usr/local/bin/rsync ]; then
+  echo "→ Системный rsync в macOS урезанный, для истории версий нужен свежий"
+  if command -v brew >/dev/null 2>&1; then
+    printf '   Поставить rsync через Homebrew? [Y/n] '
+    read -r ans
+    case "$ans" in n|N|н|Н) echo "   Пропускаю. Позже: brew install rsync" ;; *) brew install rsync ;; esac
+  else
+    echo "   Homebrew не найден. Поставь его (https://brew.sh), потом: brew install rsync"
+  fi
+fi
+
 if [ -f "$CONFIG" ]; then
   echo "→ Конфиг уже есть, не трогаю: $CONFIG"
 else
@@ -92,7 +103,6 @@ cat <<EOF
      фоновый скрипт. Либо держи проекты в другой папке (например ~/dev),
      либо дай /bin/bash полный доступ к диску:
      Системные настройки → Конфиденциальность и безопасность → Полный доступ к диску → + → /bin/bash
-  3. Поставь свежий rsync, чтобы работала история версий: brew install rsync
 
 Руками:
   bash "$INSTALL_DIR/ai-backup.sh"            — бэкап сейчас

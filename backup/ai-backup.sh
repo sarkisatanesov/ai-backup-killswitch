@@ -34,6 +34,11 @@ START=$(now)
 BASE_ARGS=(-rlt --timeout=600 --delete)
 if rsync_supports "$RSYNC" "--delete-excluded"; then BASE_ARGS+=(--delete-excluded); fi
 if rsync_supports "$RSYNC" "--modify-window"; then BASE_ARGS+=(--modify-window=2); fi
+if ! rsync_supports "$RSYNC" "--relative"; then
+  log "ОШИБКА: $RSYNC не умеет --relative. Поставь свежий rsync: brew install rsync"
+  notify "Бэкап AI" "Нужен свежий rsync: brew install rsync"
+  exit 1
+fi
 HISTORY=0
 rsync_supports "$RSYNC" "--backup-dir" && HISTORY=1
 [ "$HISTORY" = 1 ] || log "Внимание: этот rsync не умеет --backup-dir, история версий выключена. Поставь: brew install rsync"
